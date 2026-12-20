@@ -27,9 +27,13 @@ The pack needs Home Assistant 2023.11 or later.
 
 ### Marketplace
 
-1. Add `https://github.com/kongo09/hass-kongo09-icons` as a custom repository of the type dashboard.
+[![Open this repository in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=kongo09&repository=hass-kongo09-icons&category=plugin)
+
+1. Select the button above. It opens the pack in the Marketplace and adds it as a custom repository.
 2. Install "Personal kongo09 Icon Pack". The dashboard resource is added for you.
 3. Reload the browser.
+
+The button needs Home Assistant 2026.11 or later. Without it, add `https://github.com/kongo09/hass-kongo09-icons` as a custom repository of the type dashboard in the Marketplace yourself.
 
 ### Manual
 

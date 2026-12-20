@@ -1,5 +1,7 @@
 {
     "name": "Personal kongo09 Icon Pack",
-    "render_readme": false,
-    "content_in_root": false
+    "filename": "hass-kongo09-icons.js",
+    "render_readme": true,
+    "content_in_root": false,
+    "homeassistant": "2023.11.0"
 }

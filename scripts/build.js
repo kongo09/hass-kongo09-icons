@@ -16,23 +16,28 @@ paper.setup(new paper.Size(24, 24));
 const SLIVER_AREA = 0.02;
 const PRECISION = 4;
 
-// How far the shell reaches under the light, in units of the 24 x 24 box.
-export const SEAM = 0.15;
+// How far the light reaches under the shell, in units of the 24 x 24 box.
+const SEAM = 0.15;
 
 function area(item) {
   return Math.abs(item.area);
 }
 
-// Returns the shell with the light cut out, as SVG path data.
+// Returns the two parts of a two-tone icon as SVG path data.
 //
-// The hole is the light shrunk by SEAM, so the shell reaches a hair under the
-// light. Shapes that only touch show a hairline of background between them,
-// because both edges are anti-aliased.
-function cutShell(name, shell, light) {
+// Home Assistant draws `path` first, at full opacity, and `secondaryPath` on
+// top of it at half opacity. The light is the path, so it is the solid part,
+// and the shell is the secondary path.
+//
+// The shell is the painted shell with the light cut out exactly. The light
+// also reaches SEAM under the shell, and nowhere else. Shapes that only touch
+// show a hairline of background between them, because both edges are
+// anti-aliased.
+function twoTone(name, shell, light) {
   const shellItem = new paper.CompoundPath(shell);
   const lightItem = new paper.CompoundPath(light);
-  const hole = PaperOffset.offset(lightItem, -SEAM, { join: "miter", insert: false });
-  const cut = shellItem.subtract(hole, { insert: false });
+
+  const cut = shellItem.subtract(lightItem, { insert: false });
   const pieces = cut.children ? [...cut.children] : [cut];
   for (const piece of pieces) {
     if (area(piece) < SLIVER_AREA) {
@@ -43,7 +48,15 @@ function cutShell(name, shell, light) {
   if (cut.isEmpty()) {
     throw new Error(`${name}: nothing is left of the shell after cutting out the light`);
   }
-  return cut.getPathData(null, PRECISION);
+
+  const grown = PaperOffset.offset(lightItem, SEAM, { join: "round", insert: false });
+  const underShell = grown.intersect(shellItem, { insert: false });
+  const lightNew = lightItem.unite(underShell, { insert: false });
+
+  return {
+    path: lightNew.getPathData(null, PRECISION),
+    secondaryPath: cut.getPathData(null, PRECISION),
+  };
 }
 
 const built = {};
@@ -52,11 +65,7 @@ for (const [name, icon] of Object.entries(icons)) {
     throw new Error(`${name}: icon names are kebab-case`);
   }
   built[name] = icon.shell
-    ? {
-        path: cutShell(name, icon.shell, icon.light),
-        secondaryPath: icon.light,
-        keywords: icon.keywords,
-      }
+    ? { ...twoTone(name, icon.shell, icon.light), keywords: icon.keywords }
     : { path: icon.path, keywords: icon.keywords };
 }
 

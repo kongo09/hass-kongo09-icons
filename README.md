@@ -53,22 +53,24 @@ icon: kongo09:desk-light
 
 ## Two-tone icons
 
-The light icons have two parts: the shell of the lamp and its light.
+The light icons have two parts. The light is the first part and the shell of the lamp is the second.
 
-In a normal card you don't need to set anything. The icon takes the state colour, and the light is drawn at half opacity.
+In a normal card you don't need to set anything. The light shows in the state colour, and the shell in the same colour at half opacity.
 
 A card can colour the two parts on its own with CSS variables on the icon:
 
 | Variable | Sets | Default |
 |---|---|---|
-| `--icon-primary-color` | colour of the shell | the icon colour |
-| `--icon-secondary-color` | colour of the light | the icon colour |
-| `--icon-primary-opacity` | opacity of the shell | 1 |
-| `--icon-secondary-opacity` | opacity of the light | 0.5 |
+| `--icon-primary-color` | colour of the light | the icon colour |
+| `--icon-secondary-color` | colour of the shell | the icon colour |
+| `--icon-primary-opacity` | opacity of the light | 1 |
+| `--icon-secondary-opacity` | opacity of the shell | 0.5 |
 
 Home Assistant releases up to 2026.12 read the opacity variables only under a misspelled name, `--icon-primary-opactity` and `--icon-secondary-opactity`. Set both spellings to be safe.
 
-An example with [button-card](https://github.com/custom-cards/button-card): the light shows in the accent colour when the lamp is on.
+In a light theme, a pale state colour can make the shell too faint. A theme can raise `--icon-secondary-opacity` in its light mode, for example to 0.6.
+
+An example with [button-card](https://github.com/custom-cards/button-card): when the lamp is on, the light shows in the accent colour and the shell is solid.
 
 ```yaml
 type: custom:button-card
@@ -78,17 +80,23 @@ state:
   - value: "on"
     styles:
       icon:
-        - --icon-primary-color: var(--primary-text-color)
-        - --icon-secondary-color: var(--accent-color)
+        - --icon-primary-color: var(--accent-color)
+        - --icon-secondary-color: var(--primary-text-color)
         - --icon-secondary-opacity: 1
         - --icon-secondary-opactity: 1
 ```
 
-## Upgrade from version 1
+## Upgrade
+
+From version 1:
 
 - Icon names are now kebab-case, like `kongo09:spot-light`. The underscore names of version 1, like `kongo09:spot_light`, still work, but the icon picker no longer lists them.
-- The light icons are two-tone. In cards that set no variables, their light now shows at half opacity.
+- The light icons are two-tone. In cards that set no variables, their shell now shows at half opacity.
 - The pack registers only through Home Assistant's `window.customIcons`. Remove an `extra_module_url` entry or a resource of the type `js` for this pack, and use a resource of the type `module`.
+
+From 2.0.0-beta1 or 2.0.0-beta2:
+
+- The two parts swapped roles: the first part (`path`) is now the light. Cards that set the colour variables must swap `--icon-primary-color` and `--icon-secondary-color`.
 
 ## Develop
 

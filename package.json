@@ -1,6 +1,6 @@
 {
   "name": "hass-kongo09-icons",
-  "version": "2.0.0-beta2",
+  "version": "2.0.0-beta3",
   "description": "Personal icon set for Home Assistant",
   "private": true,
   "type": "module",

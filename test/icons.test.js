@@ -101,52 +101,72 @@ test("an unknown name gives an empty path and one warning", async () => {
   assert.equal(warnings.filter((w) => w.includes("no-such-icon") || w.includes("no_such_icon")).length, 1);
 });
 
-test("shell and light overlap only in a hairline along the light's edge", async () => {
-  // The shell reaches 0.15 units under the light, to hide the seam. So the
-  // overlap is at most a band of that width along the light's outline.
+// The checks below compare areas of the built paths with the painted source.
+// `path` is the light, `secondaryPath` is the shell.
+
+const item = (d) => new paper.CompoundPath(d);
+const areaOf = (shape) => Math.abs(shape.area);
+const TOLERANCE = 0.05;
+
+test("the shell is the painted shell with the light cut out", async () => {
   for (const name of twoTone) {
     const icon = await getIcon(name);
-    const shell = new paper.CompoundPath(icon.path);
-    const light = new paper.CompoundPath(icon.secondaryPath);
-    const overlap = Math.abs(shell.intersect(light, { insert: false }).area);
-    const band = 0.15 * light.length;
+    const shell = item(icon.secondaryPath);
+    const inLight = areaOf(shell.intersect(item(source[name].light), { insert: false }));
+    assert.ok(inLight < TOLERANCE, `${name}: the shell covers ${inLight} of the light`);
+    const outside = areaOf(shell.subtract(item(source[name].shell), { insert: false }));
+    assert.ok(outside < TOLERANCE, `${name}: ${outside} of the shell is outside the painted shell`);
+  }
+});
+
+test("the light sticks out nowhere", async () => {
+  // It lies inside the painted shell and light together.
+  for (const name of twoTone) {
+    const icon = await getIcon(name);
+    const painted = item(source[name].shell).unite(item(source[name].light), { insert: false });
+    const outside = areaOf(item(icon.path).subtract(painted, { insert: false }));
+    assert.ok(outside < TOLERANCE, `${name}: ${outside} of the light sticks out`);
+  }
+});
+
+test("the light keeps all of the painted light", async () => {
+  for (const name of twoTone) {
+    const icon = await getIcon(name);
+    const missing = areaOf(item(source[name].light).subtract(item(icon.path), { insert: false }));
+    assert.ok(missing < TOLERANCE, `${name}: ${missing} of the painted light is missing`);
+  }
+});
+
+test("both parts together have the silhouette of the painted icon", async () => {
+  for (const name of twoTone) {
+    const icon = await getIcon(name);
+    const painted = item(source[name].shell).unite(item(source[name].light), { insert: false });
+    const built = item(icon.path).unite(item(icon.secondaryPath), { insert: false });
+    const missing = areaOf(painted.subtract(built, { insert: false }));
+    const extra = areaOf(built.subtract(painted, { insert: false }));
+    assert.ok(missing < TOLERANCE, `${name}: ${missing} of the painted icon is missing`);
+    assert.ok(extra < TOLERANCE, `${name}: ${extra} lies outside the painted icon`);
+  }
+});
+
+test("the light reaches under the shell only in a hairline", async () => {
+  // At most a band of 0.15 units along the light's outline.
+  for (const name of twoTone) {
+    const icon = await getIcon(name);
+    const overlap = areaOf(item(icon.path).intersect(item(icon.secondaryPath), { insert: false }));
+    const band = 0.15 * item(source[name].light).length;
     assert.ok(overlap <= band * 1.05, `${name}: overlap area ${overlap}, band ${band}`);
   }
 });
 
-test("where the light was painted over the shell, the shell reaches under it", async () => {
+test("where the light was painted over the shell, it reaches under the shell", async () => {
   for (const name of twoTone) {
-    const painted = Math.abs(
-      new paper.CompoundPath(source[name].shell).intersect(
-        new paper.CompoundPath(source[name].light),
-        { insert: false }
-      ).area
+    const painted = areaOf(
+      item(source[name].shell).intersect(item(source[name].light), { insert: false })
     );
     if (painted < 0.01) continue;
     const icon = await getIcon(name);
-    const overlap = Math.abs(
-      new paper.CompoundPath(icon.path).intersect(
-        new paper.CompoundPath(icon.secondaryPath),
-        { insert: false }
-      ).area
-    );
-    assert.ok(overlap > 1, `${name}: overlap area ${overlap}`);
-  }
-});
-
-test("cutting out the light loses nothing of the painted icon", async () => {
-  // Shell and light together cover the same area as the painted original.
-  for (const name of twoTone) {
-    const icon = await getIcon(name);
-    const painted = new paper.CompoundPath(source[name].shell).unite(
-      new paper.CompoundPath(source[name].light),
-      { insert: false }
-    );
-    const built = new paper.CompoundPath(icon.path).unite(
-      new paper.CompoundPath(icon.secondaryPath),
-      { insert: false }
-    );
-    const difference = Math.abs(Math.abs(painted.area) - Math.abs(built.area));
-    assert.ok(difference < 0.05, `${name}: area differs by ${difference}`);
+    const overlap = areaOf(item(icon.path).intersect(item(icon.secondaryPath), { insert: false }));
+    assert.ok(overlap > 0.5, `${name}: overlap area ${overlap}`);
   }
 });

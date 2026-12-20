@@ -71,21 +71,24 @@
       .state {
         color: var(--state);
       }
+      /* The button-card example of the README. */
+      .custom {
+        --icon-primary-color: var(--accent);
+        --icon-secondary-color: var(--text);
+        --icon-secondary-opacity: 1;
+      }
+      /* A coloured card: light in the accent colour, shell in the card colour. */
       .on {
-        --icon-primary-color: var(--card);
-        --icon-secondary-color: var(--accent);
+        --icon-primary-color: var(--accent);
+        --icon-secondary-color: var(--card);
         --icon-secondary-opacity: 1;
         background: var(--state);
       }
+      /* Both parts in one colour: seams between them would show here. */
       .off {
         --icon-primary-color: var(--inactive);
         --icon-secondary-color: var(--inactive);
         --icon-secondary-opacity: 1;
-      }
-      .overlap {
-        color: var(--text);
-        --icon-primary-opacity: 0.5;
-        --icon-secondary-opacity: 0.5;
       }
     </style>
   </head>
@@ -97,9 +100,9 @@
       const STYLES = [
         ["default", "Default"],
         ["state", "State colour"],
-        ["on", "Look: on"],
-        ["off", "Look: off"],
-        ["overlap", "Overlap check"],
+        ["custom", "Custom colours"],
+        ["on", "Coloured card"],
+        ["off", "One colour"],
       ];
 
       function svg(icon, size) {

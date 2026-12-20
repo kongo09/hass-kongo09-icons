@@ -101,13 +101,36 @@ test("an unknown name gives an empty path and one warning", async () => {
   assert.equal(warnings.filter((w) => w.includes("no-such-icon") || w.includes("no_such_icon")).length, 1);
 });
 
-test("shell and light do not overlap", async () => {
+test("shell and light overlap only in a hairline along the light's edge", async () => {
+  // The shell reaches 0.15 units under the light, to hide the seam. So the
+  // overlap is at most a band of that width along the light's outline.
   for (const name of twoTone) {
     const icon = await getIcon(name);
     const shell = new paper.CompoundPath(icon.path);
     const light = new paper.CompoundPath(icon.secondaryPath);
     const overlap = Math.abs(shell.intersect(light, { insert: false }).area);
-    assert.ok(overlap < 0.01, `${name}: overlap area ${overlap}`);
+    const band = 0.15 * light.length;
+    assert.ok(overlap <= band * 1.05, `${name}: overlap area ${overlap}, band ${band}`);
+  }
+});
+
+test("where the light was painted over the shell, the shell reaches under it", async () => {
+  for (const name of twoTone) {
+    const painted = Math.abs(
+      new paper.CompoundPath(source[name].shell).intersect(
+        new paper.CompoundPath(source[name].light),
+        { insert: false }
+      ).area
+    );
+    if (painted < 0.01) continue;
+    const icon = await getIcon(name);
+    const overlap = Math.abs(
+      new paper.CompoundPath(icon.path).intersect(
+        new paper.CompoundPath(icon.secondaryPath),
+        { insert: false }
+      ).area
+    );
+    assert.ok(overlap > 1, `${name}: overlap area ${overlap}`);
   }
 });
 

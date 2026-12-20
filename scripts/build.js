@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "nod
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import paper from "paper";
+import { PaperOffset } from "paperjs-offset";
 import icons from "../src/icons.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -15,15 +16,23 @@ paper.setup(new paper.Size(24, 24));
 const SLIVER_AREA = 0.02;
 const PRECISION = 4;
 
+// How far the shell reaches under the light, in units of the 24 x 24 box.
+export const SEAM = 0.15;
+
 function area(item) {
   return Math.abs(item.area);
 }
 
 // Returns the shell with the light cut out, as SVG path data.
+//
+// The hole is the light shrunk by SEAM, so the shell reaches a hair under the
+// light. Shapes that only touch show a hairline of background between them,
+// because both edges are anti-aliased.
 function cutShell(name, shell, light) {
   const shellItem = new paper.CompoundPath(shell);
   const lightItem = new paper.CompoundPath(light);
-  const cut = shellItem.subtract(lightItem, { insert: false });
+  const hole = PaperOffset.offset(lightItem, -SEAM, { join: "miter", insert: false });
+  const cut = shellItem.subtract(hole, { insert: false });
   const pieces = cut.children ? [...cut.children] : [cut];
   for (const piece of pieces) {
     if (area(piece) < SLIVER_AREA) {
